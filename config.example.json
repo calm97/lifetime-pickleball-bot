@@ -1,0 +1,54 @@
+{
+  "_notes": [
+    "Session name patterns are GUESSES until the capture shows real DUMBO session names.",
+    "PENDING from him: weekends for 3.75+/3.5 (currently weekdays only); whether a 5:00 PM start counts (currently yes).",
+    "Lower priority number wins conflicts. 3.75+ beats drilling beats 3.5 (his answer to Q3)."
+  ],
+  "club": "dumbo",
+  "timezone": "America/New_York",
+  "booking_window": { "days": 7, "hours": 22 },
+  "max_sessions_per_day": 2,
+  "min_hours_before_start": 3,
+
+  "rules": [
+    {
+      "category": "3.75+",
+      "priority": 1,
+      "name_contains_all": ["3.75"],
+      "days": ["mon", "tue", "wed", "thu", "fri"],
+      "start_before": "11:00",
+      "start_after": "17:00",
+      "start_after_inclusive": true
+    },
+    {
+      "category": "BYOP drilling",
+      "priority": 2,
+      "name_contains_all": ["byop", "drill"],
+      "days": ["mon", "tue", "wed", "thu", "fri", "sat", "sun"],
+      "exact_starts": ["07:30", "08:00"]
+    },
+    {
+      "category": "3.5",
+      "priority": 3,
+      "name_contains_all": ["3.5"],
+      "name_contains_none": ["3.75", "3.0"],
+      "days": ["mon", "tue", "wed", "thu", "fri"],
+      "start_before": "11:00",
+      "start_after": "17:00",
+      "start_after_inclusive": true
+    }
+  ],
+
+  "prefire_seconds": 2,
+  "burst_seconds": 90,
+  "retry_every_seconds": 0.3,
+  "refresh_minutes": 10,
+
+  "notifications": {
+    "ntfy_server": "https://ntfy.sh",
+    "mode": "each",
+    "summary_time": "21:00"
+  },
+
+  "pause_page": { "host": "0.0.0.0", "port": 8080 }
+}
