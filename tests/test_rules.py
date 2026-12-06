@@ -49,9 +49,17 @@ class PlanDay(unittest.TestCase):
         ]
         self.assertEqual(names(plan_day(sessions, RULES, 5)), [("Open Play 3.75+", "10:59"), ("Open Play 3.5", "17:00")])
 
-    def test_weekend_only_drilling(self):
+    def test_weekend_any_time_for_375_and_35(self):
+        # Midday on a weekend is allowed (weekdays it isn't).
+        sessions = [s("Open Play 3.75+", SAT, 13, 0), s("Open Play 3.5", SAT, 15, 0)]
+        self.assertEqual(names(plan_day(sessions, RULES, 2)), [("Open Play 3.75+", "13:00"), ("Open Play 3.5", "15:00")])
+
+    def test_weekend_priority_and_limit(self):
         sessions = [s("Open Play 3.75+", SAT, 9, 0), s("Open Play 3.5", SAT, 18, 0), s("BYOP Drilling", SAT, 8, 0, 60)]
-        self.assertEqual(names(plan_day(sessions, RULES, 2)), [("BYOP Drilling", "08:00")])
+        self.assertEqual(names(plan_day(sessions, RULES, 2)), [("Open Play 3.75+", "09:00"), ("BYOP Drilling", "08:00")])
+
+    def test_weekday_midday_still_skipped(self):
+        self.assertEqual(plan_day([s("Open Play 3.75+", MON, 13, 0), s("Open Play 3.5", MON, 14, 0)], RULES, 2), [])
 
     def test_drilling_only_at_730_or_8(self):
         self.assertEqual(plan_day([s("BYOP Drilling", MON, 9, 0, 60)], RULES, 2), [])

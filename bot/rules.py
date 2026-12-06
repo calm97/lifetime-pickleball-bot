@@ -86,10 +86,21 @@ def rules_from_config(cfg: dict) -> list[Rule]:
 
 
 def categorize(session: Session, rules: list[Rule]) -> Rule | None:
-    """First (highest-priority) rule whose name pattern matches; None if no rule wants it."""
+    """Highest-priority rule whose name pattern AND day/time both match; None if no rule wants it.
+
+    A category can have several rules (e.g. weekday hours vs. weekend any time),
+    so keep looking after a name match whose day/time doesn't fit. A session whose
+    name matches a higher-priority category is never re-labelled as a lower one.
+    """
+    matched_priority = None
     for rule in rules:
-        if rule.matches_name(session.name):
-            return rule if rule.allows_time(session.start) else None
+        if not rule.matches_name(session.name):
+            continue
+        if matched_priority is not None and rule.priority != matched_priority:
+            return None
+        matched_priority = rule.priority
+        if rule.allows_time(session.start):
+            return rule
     return None
 
 
